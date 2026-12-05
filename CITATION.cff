@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "Even-Digit Closure and an Infinite-Tower Basin of Attraction in a Four-Field Sisyphus Digit Transform"
+message: "If you reference these Lean 4 proofs, computational verification scripts, or manuscripts, please cite this software archive."
+type: software
+version: "1.0.0"
+date-released: "2026-12-06"
+license: MIT
+authors:
+  - alias: "Jin-cpu"
+    name-particle: ""
+    family-names: "Jin-cpu"
+    email: "48656357az@gmail.com"
+abstract: >-
+  Machine-checked Lean 4.36.0 formalization (zero Mathlib, 105 exported theorems,
+  zero sorry, zero native_decide, standard axioms [propext, Classical.choice, Quot.sound] only),
+  independent Python verification, and manuscript for the four-field Sisyphus digit transform
+  (E, O, l, |O - E|), establishing Even-Digit Closure (Theorem 3), the complete infinite-tower
+  basin of attraction of 333 with desert gap 4..36 and minimal Layer-2 length (10^37 - 1)/9
+  (Theorem 4), string/integer attractor dichotomies (Theorems 1-2), and first-slot permutation
+  phase transitions (Proposition 5).
+keywords:
+  - recreational mathematics
+  - Sisyphus number
+  - DENEAT
+  - A073053
+  - digit dynamics
+  - mathemagical black hole
+  - Lean 4
+  - formal verification
+  - theorem proving
+  - number theory

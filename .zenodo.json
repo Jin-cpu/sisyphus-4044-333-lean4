@@ -1,0 +1,23 @@
+{
+  "title": "Even-Digit Closure and an Infinite-Tower Basin of Attraction in a Four-Field Sisyphus Digit Transform (Lean 4 Formalization & Manuscript)",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-06",
+  "description": "Machine-checked Lean 4.36.0 formalization (zero Mathlib, 105 exported theorems, zero sorry, zero native_decide, standard axioms only), independent Python verification suite, and mathematical manuscripts for the four-field Sisyphus digit transform (E, O, l, |O - E|), proving Theorem 3 (Even-Digit Closure / Zero False-Positive Theorem), Theorem 4 (complete infinite-tower basin of attraction of 333 with desert gap 4 <= l(L) <= 36 and threshold (10^37 - 1)/9), Theorems 1-2 (4044 and dual attractors), and Proposition 5 (first-slot permutation phase transitions).",
+  "creators": [
+    {
+      "name": "Jin-cpu"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "Sisyphus string",
+    "DENEAT",
+    "A073053",
+    "recreational mathematics",
+    "digit dynamics",
+    "number theory"
+  ]
+}

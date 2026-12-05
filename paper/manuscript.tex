@@ -1,0 +1,278 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\setcounter{proposition}{4}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\dec}{\operatorname{dec}}
+\newcommand{\Zpos}{\mathbb{Z}_{>0}}
+\newcommand{\Ttilde}{\widetilde{T}}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\Lcal}{\mathcal{L}}
+\newcommand{\Kcal}{\mathcal{K}}
+\newcommand{\Ltilde}{\widetilde{\mathcal{L}}}
+
+\title{Even-Digit Closure and an Infinite-Tower Basin of Attraction in a Four-Field Sisyphus Digit Transform}
+\author{Jin-cpu}
+\email{48656357az@gmail.com}
+\date{December 6, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We study a four-field generalization of Michael W.~Ecker's classical ``123'' Sisyphus digit-string transform (OEIS \texttt{A073053}). For a decimal string $w$ or positive integer $n$, let $E$ count even digits, $O$ count odd digits, $\ell$ denote decimal length, and $D = |O - E|$ record their parity imbalance, and concatenate the base-$10$ representations of $(E, O, \ell, D)$. On arbitrary non-empty digit strings with leading zeros preserved ($\Ttilde$), logarithmic length contraction collapses every orbit onto the unique fixed point \texttt{"4044"}. Stripping leading zeros to obtain a positive-integer map $T : \Zpos \to \Zpos$, however, splits the dynamics cleanly into two disjoint basins: \texttt{4044} (natural density $1$) and \texttt{333} (natural density $0$).
+
+Our two central results establish the exact architecture of this bifurcation. First, \textbf{Theorem~3 (Even-Digit Closure)} proves that any positive integer containing at least one even digit ($E(n) \ge 1$) remains closed under $T$, evolves isomorphically to $\Ttilde$, converges to \texttt{4044}, and can never reach \texttt{333}. Second, \textbf{Theorem~4 (Complete Basin of Attraction of \texttt{333})} gives exact dynamical and recursive necessary and sufficient conditions for convergence to \texttt{333}: $n$ converges to \texttt{333} if and only if $n$ consists solely of odd digits and every iterate of $\ell(n)$ under $g(m) = 3\ell(m)$ remains an all-odd integer. This length set decomposes into an infinite tower of pairwise disjoint non-empty layers $\Lcal = \bigsqcup_{r \ge 0} \Lcal_r$ separated by an exact desert gap $4 \le \ell(L) \le 36$, so that beyond the $130$ small lengths in $\Lcal_0 \sqcup \Lcal_1$ ($|\Lcal_0| = 5$, $|\Lcal_1| = 125$), the next allowed length jumps to $(10^{37}-1)/9$ and hits \texttt{333} via \texttt{999} in exactly $r+2$ steps for all $r \ge 1$. We also classify all first-slot field permutations (Proposition~5) and provide a complete, zero-\texttt{sorry}, zero-Mathlib formal verification in Lean~4.36.0 (\texttt{105} exported theorems, standard axioms only).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Scope}
+
+In recreational number theory, Michael W.~Ecker's \emph{Sisyphus string} or \emph{DENEAT} operator \cite{Ecker1992,Ecker1999,OEIS_A073053} acts on a decimal integer by concatenating three counts: the number of even digits $E$, the number of odd digits $O$, and the total digit length $\ell$. Because $E + O = \ell$, logarithmic length contraction drives every positive integer to the unique fixed point \texttt{123}. Notice what happens in the three-field Sisyphus rule when an integer $n$ has no even digits ($E(n) = 0$): stripping the leading \texttt{'0'} produces the concatenation $\dec(\ell(n))\Vert\dec(\ell(n))$, whose decimal length is $2\ell(\ell(n))$---always even. Consequently, the next step (or the one immediately after) injects an even digit and pulls every all-odd orbit back toward \texttt{123}.
+
+Appending a fourth field $D = |O - E|$ alters this leading-zero mechanism in a fundamental way. When $E(n) = 0$, we have $O(n) = \ell(n) = D(n)$, so stripping the leading \texttt{'0'} yields the \emph{triple} concatenation $\dec(\ell(n))\Vert\dec(\ell(n))\Vert\dec(\ell(n))$ of length $3\ell(\ell(n))$. Because $3$ is odd, self-consistent all-odd propagation becomes possible across infinitely many exponential length scales, anchored at the secondary fixed point \texttt{333} alongside the primary attractor \texttt{4044}.
+
+\begin{remark}[Domain and Scope]
+The phenomena studied here belong to elementary number theory and base-$10$ recreational digit dynamics. Rather than claiming deep arithmetic consequences outside base-$10$ digit-concatenation operators, our contribution isolates and rigorously resolves two genuinely counterintuitive dynamical features created by adding $|O - E|$: (i) an unbreakable parity-closure barrier separating the two attractors, and (ii) a sparse, infinite exponential-tower basin whose second layer already lies beyond $10^{36}$ decimal digits and is therefore invisible to finite exhaustive search.
+\end{remark}
+
+\section{Definitions and String-Level Contraction}
+
+\begin{definition}[Digit Statistics and Maps $\Ttilde$, $T$]
+For any non-empty decimal string $w \in \{0,1,\dots,9\}^+$, let $\ell(w) \ge 1$ be its length, $E(w)$ the count of even digits $\{0,2,4,6,8\}$ in $w$, $O(w)$ the count of odd digits $\{1,3,5,7,9\}$ in $w$, and $D(w) = |O(w) - E(w)|$. For an integer $m \ge 0$, write $\dec(m)$ for its base-$10$ digit string with no leading zeros, setting $\dec(0) = \text{"0"}$, and let $d(m) = \ell(\dec(m))$ so that $d(0) = 1$ and $10^{d(m)-1} \le m < 10^{d(m)}$ for $m \ge 1$.
+\begin{enumerate}
+\item The \emph{string transform} $\Ttilde : \{0,\dots,9\}^+ \to \{0,\dots,9\}^+$ is defined by
+\[
+\Ttilde(w) = \dec(E(w)) \Vert \dec(O(w)) \Vert \dec(\ell(w)) \Vert \dec(D(w)),
+\]
+retaining any leading \texttt{'0'} (which counts as an even digit in subsequent steps).
+\item The \emph{integer transform} $T : \Zpos \to \Zpos$ maps $n \in \Zpos$ to the positive integer obtained by stripping leading zeros from $\Ttilde(\dec(n))$. Since $\ell(\dec(n)) \ge 1$, the third field $\dec(\ell(n))$ starts with a non-zero digit, so $T(n) \ge 1$ always holds.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Logarithmic Contraction Bound]
+\label{lem:contraction}
+For every integer $k \ge 2$, we have $4k < 10^{k-1}$.
+\end{lemma}
+
+\begin{proof}
+For $k = 2$, $4 \cdot 2 = 8 < 10^1$. If $4k < 10^{k-1}$ for some $k \ge 2$, then
+\[
+4(k+1) = 4k + 4 < 10^{k-1} + 4 < 10^{k-1} + 9 \cdot 10^{k-1} = 10^k.
+\qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Unique String Attractor]
+\label{thm:string}
+For every non-empty decimal string $w \in \{0,\dots,9\}^+$, there exists $k \ge 1$ such that $\Ttilde^j(w) = \text{"4044"}$ for all $j \ge k$. Moreover, \texttt{"4044"} is the unique fixed point and unique limit cycle (for every period $p \ge 1$) of $\Ttilde$.
+\end{theorem}
+
+\begin{proof}
+Let $L = \ell(w) \ge 1$. Since $E(w), O(w), D(w) \le L$ and $d(\cdot)$ is non-decreasing, $\ell(\Ttilde(w)) \le 4 d(L)$. If $L \ge 10$, then $k_0 = d(L) \ge 2$ and Lemma~\ref{lem:contraction} gives $\ell(\Ttilde(w)) \le 4k_0 < 10^{k_0-1} \le L$, so string length strictly decreases. Whenever $1 \le L \le 9$, all four statistics lie in $\{0,\dots,9\}$, yielding $\ell(\Ttilde(w)) = 4$. Hence there exists $r \ge 0$ with $\ell(\Ttilde^{r+1}(w)) = 4$. For any length-$4$ string $u$, $E(u) + O(u) = 4$ leaves five cases:
+\[
+\begin{aligned}
+(4,0) &\mapsto \text{"4044"} \mapsto \text{"4044"}, \\
+(0,4) &\mapsto \text{"0444"} \mapsto \text{"4044"}, \\
+(2,2) &\mapsto \text{"2240"} \mapsto \text{"4044"}, \\
+(1,3) &\mapsto \text{"1342"} \mapsto \text{"2240"} \mapsto \text{"4044"}, \\
+(3,1) &\mapsto \text{"3142"} \mapsto \text{"2240"} \mapsto \text{"4044"}.
+\end{aligned}
+\]
+Thus $\Ttilde^{r+4}(w) = \text{"4044"}$ and stabilizes thereafter. If $\Ttilde^p(w) = w$ for some $p \ge 1$, choosing $m$ with $mp \ge k$ yields $w = \Ttilde^{mp}(w) = \text{"4044"}$.
+\end{proof}
+
+\section{Even-Digit Closure and Dual Attractors}
+
+\begin{lemma}[Parity-Split Transition and Even-Digit Invariance]
+\label{lem:split}
+Let $n \in \Zpos$ and $L = \ell(n) \ge 1$.
+\begin{enumerate}
+\item If $E(n) \ge 1$, then $\dec(T(n)) = \Ttilde(\dec(n))$ and $E(T(n)) \ge 1$. Consequently, by induction, $E(T^j(n)) \ge 1$ and $\dec(T^j(n)) = \Ttilde^j(\dec(n))$ hold for all $j \ge 0$.
+\item If $E(n) = 0$, then $\dec(T(n)) = \dec(L)\Vert\dec(L)\Vert\dec(L)$, whence $E(T(n)) = 3E(L)$ and $\ell(T(n)) = 3\ell(L)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) When $E(n) \ge 1$, $\dec(E(n))$ begins with a non-zero digit, so $\Ttilde(\dec(n))$ has no leading zeros and $\dec(T(n)) = \Ttilde(\dec(n))$. Moreover, $E(n) + O(n) = \ell(n)$ implies that at least one of $E(n)$, $O(n)$, or $\ell(n)$ is a non-negative even integer; its units digit lies in $\{0,2,4,6,8\}$ and appears in $\dec(T(n))$, so $E(T(n)) \ge 1$. Induction on $j \ge 0$ immediately propagates both assertions to all iterates $T^j(n)$.
+
+(2) When $E(n) = 0$, we have $O(n) = \ell(n) = D(n) = L \ge 1$. Thus $\Ttilde(\dec(n)) = \text{"0"}\Vert\dec(L)\Vert\dec(L)\Vert\dec(L)$, whose leading \texttt{'0'} is stripped while $\dec(L)$ begins with a non-zero digit, giving $\dec(T(n)) = \dec(L)\Vert\dec(L)\Vert\dec(L)$. Counting even digits and total length yields $E(T(n)) = 3E(L)$ and $\ell(T(n)) = 3\ell(L)$.
+\end{proof}
+
+\begin{theorem}[Dual Attractors for Integer Map $T$]
+\label{thm:dual}
+For every $n \in \Zpos$, the sequence $\{T^k(n)\}_{k \ge 0}$ stabilizes in finitely many steps at either \texttt{4044} or \texttt{333}. Consequently, $T$ admits no divergent orbits and no periodic cycles of length $\ge 2$, and $\{\texttt{4044}, \texttt{333}\}$ are its sole periodic points.
+\end{theorem}
+
+\begin{proof}
+Direct evaluation gives $T(4044) = 4044$ and $T(333) = 333$. If there exists $m \ge 0$ with $E(T^m(n)) \ge 1$, Lemma~\ref{lem:split}(1) and Theorem~\ref{thm:string} applied to $w = \dec(T^m(n))$ give $k \ge 1$ such that $\dec(T^{m+j}(n)) = \Ttilde^j(w) = \text{"4044"}$ for all $j \ge k$, hence $T^{m+j}(n) = 4044$. Otherwise, $E(T^k(n)) = 0$ for all $k \ge 0$. Letting $L_k = \ell(T^k(n)) \ge 1$, Lemma~\ref{lem:split}(2) gives $L_{k+1} = 3\ell(L_k)$. Whenever $L_k \ge 10$, Lemma~\ref{lem:contraction} implies $L_{k+1} = 3d(L_k) < 4d(L_k) < 10^{d(L_k)-1} \le L_k$. Hence some $m \ge 0$ satisfies $1 \le L_m \le 9$, forcing $L_{m+1} = 3 \cdot 1 = 3$. One further application of Lemma~\ref{lem:split}(2) yields $\dec(T^{m+2}(n)) = \text{"3"}\Vert\text{"3"}\Vert\text{"3"} = \text{"333"}$, so $T^j(n) = 333$ for all $j \ge m+2$. Since every orbit is eventually constant, no divergent orbits or cycles of period $p \ge 2$ can exist.
+\end{proof}
+
+\begin{theorem}[Even-Digit Closure / Zero False-Positive Theorem]
+\label{thm:even-closure}
+If $n \in \Zpos$ contains at least one even digit ($E(n) \ge 1$), then there exists $k \ge 1$ such that $T^j(n) = 4044$ for all $j \ge k$. Furthermore, $T^j(n) \neq 333$ for every $j \ge 0$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:split}(1), every iterate satisfies $E(T^j(n)) \ge 1$ and $\dec(T^j(n)) = \Ttilde^j(\dec(n))$. Applying Theorem~\ref{thm:string} to $w = \dec(n)$ produces $k \ge 1$ such that $\dec(T^j(n)) = \Ttilde^j(\dec(n)) = \text{"4044"}$ for all $j \ge k$, hence $T^j(n) = 4044$. Because $E(T^j(n)) \ge 1$ for all $j \ge 0$ while $E(333) = 0$, the orbit never visits \texttt{333}.
+\end{proof}
+
+\section{Complete Basin of Attraction of \texttt{333} and the Infinite Tower}
+
+Let $\Acal = \{m \in \Zpos : E(m) = 0\}$ denote the set of all-odd positive integers, and define the length map $g : \Zpos \to \Zpos$ by $g(m) = 3\ell(m)$. Define the cumulative family $\{\Ltilde_r\}_{r \ge 0}$ and the recursive length set $\Lcal_{\mathrm{rec}}$ by
+\[
+\Ltilde_0 = \{3\}, \qquad \Ltilde_{r+1} = \{L \in \Acal : g(L) \in \Ltilde_r\}, \qquad \Lcal_{\mathrm{rec}} = \bigcup_{r=0}^{\infty} \Ltilde_r.
+\]
+Define also the disjoint layer family $\{\Lcal_r\}_{r \ge 0}$ by
+\[
+\Lcal_0 = \{L \in \Acal : \ell(L) = 1\} = \{1,3,5,7,9\}, \qquad
+\Lcal_1 = \{L \in \Acal : \ell(L) = 3\},
+\]
+and $\Lcal_{r+2} = \{L \in \Acal : g(L) \in \Lcal_{r+1}\}$ for $r \ge 0$. Notice that $\Lcal_0$ is separated from $\Lcal_1$ explicitly so that \texttt{1}, \texttt{3}, \texttt{5}, \texttt{7}, \texttt{9} (whose image under $g$ is $3 \in \Lcal_0$) do not reappear in higher layers.
+
+\begin{theorem}[Complete Characterization of the Basin of \texttt{333}]
+\label{thm:basin333}
+Let $n \in \Zpos$.
+\begin{enumerate}
+\item \textbf{(Dynamical Characterization)} $\exists k \ge 0$ with $T^k(n) = 333$ if and only if $n \in \Acal$ and $\ell(n) \in \Lcal_{\mathrm{dyn}}$, where
+\[
+\Lcal_{\mathrm{dyn}} = \{L \in \Zpos : \forall j \ge 0,\; g^j(L) \in \Acal\}.
+\]
+Equivalently, iterating $L_{j+1} = 3\ell(L_j)$ from $L_0 = \ell(n)$ until reaching the fixed point $3$ visits only integers in $\Acal$. (Here $j = 0$ is essential: $g(2) = 3 \in \Acal$ while $2 \notin \Acal$, and indeed $T(11) = 222 \to 4044$.)
+\item \textbf{(Recursive Equivalence)} $\Lcal_{\mathrm{dyn}} = \Lcal_{\mathrm{rec}}$, and $\Lcal_{\mathrm{rec}} = \bigsqcup_{r=0}^{\infty} \Lcal_r$ is a pairwise disjoint union.
+\item \textbf{(Finite Low Layers and Exact Counts)} $|\Lcal_0| = 5$, $|\Lcal_1| = 5^3 = 125$, and the set $\Kcal_2 = \{L/3 : L \in \Lcal_1,\; 3 \mid L\}$ of allowed lengths of elements in $\Lcal_2$ has exact cardinality $|\Kcal_2| = 41$, ranging from $37 = 111/3$ to $333 = 999/3$.
+\item \textbf{(Desert Gap and Minimal $\Lcal_2$ Threshold)} No integer $L$ with $4 \le \ell(L) \le 36$ belongs to $\Lcal_{\mathrm{dyn}}$. Every $L > 999$ in $\Lcal_{\mathrm{dyn}}$ satisfies
+\[
+L \ge L_{2,\min} := \underbrace{11\cdots 1}_{37\text{ ones}} = \frac{10^{37}-1}{9} \in \Lcal_2.
+\]
+\item \textbf{(Infinite Non-Empty Tower)} For every $d \ge 1$, the number of $d$-digit integers in $\Acal$ divisible by $3$ is
+\[
+N_3(d) = \frac{5^d + (-1)^d(\omega^d + \omega^{2d})}{3} \ge 5^{d-1} \ge 1 \qquad (\omega = e^{2\pi i/3}).
+\]
+Consequently $\Lcal_r \neq \varnothing$ for every $r \ge 0$, so the basin of \texttt{333} spans infinitely many disjoint exponential length layers.
+\item \textbf{(Exact Minimal Hitting Times)} Let $n \in \Acal$ with $\ell(n) \in \Lcal_r$.
+\begin{itemize}
+\item If $n = 333$, it is already fixed ($0$ steps; minimal positive period $1$).
+\item If $r = 0$ and $\ell(n) = 3$ ($n \neq 333$), then $T(n) = 333$ (minimal positive hitting time $1$).
+\item If $r = 0$ and $\ell(n) \in \{1, 5, 7, 9\}$, then $T(n) \neq 333$ and $T^2(n) = 333$ (exact hitting time $2$).
+\item If $r \ge 1$, then $T^{r+1}(n) = 999$, $T^{r+2}(n) = 333$, and $T^k(n) \neq 333$ for all $0 \le k < r + 2$ (exact hitting time $r+2$).
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(1)} By Theorem~\ref{thm:even-closure} and Theorem~\ref{thm:dual}, $T^k(n) = 333$ for some $k \ge 0$ if and only if $T^k(n) \in \Acal$ for every $k \ge 0$. Assuming $T^k(n) \in \Acal$ for all $k \ge 0$, Lemma~\ref{lem:split}(2) yields by induction $\ell(T^k(n)) = g^k(\ell(n))$ and $0 = E(T^{k+1}(n)) = 3E(g^k(\ell(n)))$, so $g^k(\ell(n)) \in \Acal$ for all $k \ge 0$. Conversely, if $n \in \Acal$ and $\ell(n) \in \Lcal_{\mathrm{dyn}}$, induction via Lemma~\ref{lem:split}(2) establishes $T^k(n) \in \Acal$ and $\ell(T^k(n)) = g^k(\ell(n))$ for all $k \ge 0$. Note that for $m \ge 10$, $g(m) = 3d(m) < m$ by Lemma~\ref{lem:contraction}, while $g(m) = 3$ for $1 \le m \le 9$ and $g(3) = 3 \in \Acal$; thus $g$-orbits terminate at $3$ in finitely many steps.
+
+\textbf{(2)} If $L \in \Ltilde_r$, induction on $r$ shows $g^j(L) \in \Acal$ for all $j \ge 0$ (as $g^j(3) = 3 \in \Acal$). Conversely, if $L \in \Lcal_{\mathrm{dyn}}$, contraction yields $r \ge 0$ with $g^r(L) \le 9$, whence $g^{r+1}(L) = 3 \in \Ltilde_0$; backward induction from $r+1$ to $0$ using $g^j(L) \in \Acal$ gives $L \in \Ltilde_{r+1} \subseteq \Lcal_{\mathrm{rec}}$.
+
+For the layer decomposition, induction shows $\Lcal_r \subseteq \Ltilde_{r+1}$. Conversely, if $L \in \Ltilde_r$, induction shows $L \in \Lcal_s$ for some $s$: at the predecessor of $\Lcal_0$, $g(L) \in \Lcal_0$ means $3\ell(L) < 10$ and $g(L) \in \Acal$, which rules out $\ell(L) = 2$ (as $g(L) = 6 \notin \Acal$) and leaves $\ell(L) \in \{1, 3\}$, i.e.\ $L \in \Lcal_0 \cup \Lcal_1$. For pairwise disjointness, note that any $L \in \Lcal_1$ has $\ell(L) = 3$ ($L \ge 100$), and by induction $L \in \Lcal_{r+1}$ ($r \ge 0$) implies $L \ge 100$; hence $L \in \Lcal_{r+2}$ gives $3\ell(L) = g(L) \ge 100$, so $\ell(L) \ge 34$. Since elements of $\Lcal_0$, $\Lcal_1$, and $\bigcup_{s \ge 2} \Lcal_s$ have lengths $1$, $3$, and $\ge 34$ respectively, induction on $\min(r_1, r_2)$ along $g$ forces $r_1 = r_2$ whenever $\Lcal_{r_1} \cap \Lcal_{r_2} \neq \varnothing$.
+
+\textbf{(3)} $\Lcal_0 = \{1,3,5,7,9\}$ has size $5$, and $\Lcal_1 = \{1,3,5,7,9\}^3$ in base $10$ has size $5^3 = 125$. Counting $\{1,3,5,7,9\}^3$ modulo $3$ (via $1, 7 \equiv 1$, $3, 9 \equiv 0$, $5 \equiv 2$) gives $(5^3 - 1 - 1)/3 = 41$ multiples of $3$, from $111$ to $999$, yielding $|\Kcal_2| = 41$ and $\Kcal_2 \subseteq [37, 333]$.
+
+\textbf{(4)} Suppose $L \in \Lcal_{\mathrm{dyn}}$ has $4 \le \ell(L) \le 36$. Then $12 \le g(L) = 3\ell(L) \le 108$ and $g(L) \in \Acal$. If $12 \le g(L) \le 99$, then $\ell(g(L)) = 2$, forcing $g^2(L) = 3 \cdot 2 = 6 \notin \Acal$, a contradiction. If $100 \le g(L) \le 108$, then $\dec(g(L))$ contains the middle digit \texttt{'0'}, contradicting $g(L) \in \Acal$. Hence any $L > 999$ in $\Lcal_{\mathrm{dyn}}$ has $\ell(L) \ge 37$. Since every digit of $\dec(L)$ is an odd digit $\ge 1$, replacing each digit by $1$ yields $L \ge \sum_{i=0}^{\ell(L)-1} 10^i \ge L_{2,\min} = (10^{37}-1)/9$. Moreover $\ell(L_{2,\min}) = 37$ and $g(L_{2,\min}) = 111 \in \Lcal_1$, so $L_{2,\min} \in \Lcal_2$.
+
+\textbf{(5)} An integer $x \in [10^{d-1}, 10^d)$ belongs to $\Acal$ and satisfies $3 \mid x$ if and only if its $d$ digits lie in $\{1,3,5,7,9\}$ and sum to $0 \pmod 3$. Since $1, 7 \equiv 1$, $3, 9 \equiv 0$, and $5 \equiv 2 \pmod 3$, the generating polynomial for a single digit is $P(\zeta) = 2\zeta^0 + 2\zeta^1 + \zeta^2$. Summing $\frac{1}{3}(1 + \zeta + \zeta^2)$ over the cube roots of unity $\zeta \in \{1, \omega, \omega^2\}$ and using $1 + \omega + \omega^2 = 0$ gives $P(1) = 5$, $P(\omega) = 2 + 2\omega + \omega^2 = -\omega^2$, and $P(\omega^2) = 2 + 2\omega^2 + \omega = -\omega$, whence
+\[
+N_3(d) = \frac{P(1)^d + P(\omega)^d + P(\omega^2)^d}{3} = \frac{5^d + (-1)^d(\omega^d + \omega^{2d})}{3}.
+\]
+Explicitly, for any $d \ge 1$, taking $d-1$ leading digits \texttt{'1'} and last digit \texttt{'3'}, \texttt{'5'}, or \texttt{'1'} according as $(d-1) \bmod 3$ is $0$, $1$, or $2$ produces a concrete multiple of $3$ in $\Acal$ of length $d$. Starting from $3 \in \Lcal_0$ and $111 \in \Lcal_1$, iterating $M \in \Lcal_{r+1} \cap 3\Zpos \mapsto \text{witness of length } M/3$ shows $\Lcal_r \neq \varnothing$ for all $r \ge 0$.
+
+\textbf{(6)} For $n \in \Acal$ with $\ell(n) = 3$, Lemma~\ref{lem:split}(2) immediately gives $\dec(T(n)) = \text{"333"}$, i.e.\ $T(n) = 333$. If $\ell(n) \in \{1,5,7,9\}$, Lemma~\ref{lem:split}(2) gives $\dec(T(n)) = ddd \neq \text{"333"}$ ($d = \ell(n)$), which is a $3$-digit integer in $\Acal$, so $T^2(n) = 333$. For $r \ge 1$, induction on $r$ along $g$: at $r=1$, $\ell(\ell(n)) = 3$ and $\ell(n) \ge 100$ give $\ell(T(n)) = 9$ (so $n, T(n) \neq 333$), $T^2(n) = 999 \neq 333$, and $T^3(n) = 333$; for $r+1 \ge 2$, $\ell(n) \ge 10^{33}$ ensures $n \neq 333$, while $T(n) \in \Acal$ lies in layer $r$, shifting the hitting time by $+1$.
+\end{proof}
+
+\begin{corollary}[Natural Density $0$ vs.\ $1$]
+Let $B_{333} = \{n \in \Zpos : \exists k \ge 0,\; T^k(n) = 333\}$. For every $d \ge 1$, $|B_{333} \cap [1, 10^d)| \le |\Acal \cap [1, 10^d)| = \sum_{j=1}^d 5^j < \frac{5}{4} 5^d$, so $B_{333}$ has asymptotic natural density $0$, whereas $B_{4044} = \Zpos \setminus B_{333}$ has natural density $1$.
+\end{corollary}
+
+\section{First-Slot Permutation Phase Transitions}
+
+In the string transform $\Ttilde$, permuting the order of $(E, O, \ell, D)$ merely permutes the digits of the attractor \texttt{"4044"}. In the integer transform (with leading zeros stripped), however, whichever field sits in the \emph{first} slot dictates when leading-zero stripping occurs, inducing four distinct dynamical regimes.
+
+\begin{proposition}[First-Slot Permutation Classification]
+\label{prop:permutations}
+Let $T_{\ell} = (\ell, E, O, D)$, $T_{E} = (E, O, \ell, D)$ (the map $T$), $T_{D} = (D, E, O, \ell)$, and $T_{O} = (O, E, \ell, D)$ act on $\Zpos$ by base-$10$ concatenation with leading zeros stripped. Then for every $n \in \Zpos$:
+\begin{enumerate}
+\item $T_{\ell}$ converges globally to the unique fixed point \texttt{4404} (since $\ell(n) \ge 1$ prevents leading-zero stripping).
+\item $T_{E}$ has the dual fixed points \texttt{4044} and \texttt{333} and no cycles of length $\ge 2$ (Theorem~\ref{thm:dual}).
+\item $T_{D}$ enters either the fixed point \texttt{4404} or the $3$-cycle $\texttt{2134} \to \texttt{224} \to \texttt{3303} \to \texttt{2134}$ (triggered when $E = O$ strips leading \texttt{'0'} from $D = 0$).
+\item $T_{O}$ has \emph{no fixed points} and converges globally to the unique $5$-cycle
+\[
+\texttt{444} \to \texttt{333} \to \texttt{3033} \to \texttt{3142} \to \texttt{2240} \to \texttt{444}.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For each variant, $\ell(n) \ge 10$ implies $\ell(T_*(n)) \le 4 d(\ell(n)) < \ell(n)$ by Lemma~\ref{lem:contraction}, so every orbit enters the regime $1 \le \ell(n) \le 9$. When $1 \le \ell(n) \le 9$, all four statistics lie in $\{0,\dots,9\}$ and the image depends solely on the pair $(E, O)$ with $1 \le E + O \le 9$ ($54$ possible pairs), mapping into $\{1,\dots,9999\}$. Direct finite verification over all $(E, O)$ pairs confirms that every resulting state reaches the claimed attractors within at most $6$, $9$, or $11$ additional steps respectively, and no other periodic points exist.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Phase transitions induced by the first slot of the integer transform.}
+\label{tab:phases}
+\begin{tabular}{@{}llll@{}}
+\toprule
+First Slot & Ordered Fields & Stripping Condition & Global Attractor(s) \\
+\midrule
+$\ell$ & $(\ell, E, O, D)$ & Never ($\ell \ge 1$) & Unique fixed point \texttt{4404} \\
+$E$ & $(E, O, \ell, D)$ & $E = 0$ (all odd) & Dual fixed points \texttt{4044}, \texttt{333} (infinite tower) \\
+$D$ & $(D, E, O, \ell)$ & $E = O$ (balanced) & Fixed point \texttt{4404} $+$ $3$-cycle $\{\texttt{2134}, \texttt{224}, \texttt{3303}\}$ \\
+$O$ & $(O, E, \ell, D)$ & $O = 0$ (all even) & No fixed points; unique $5$-cycle $\{\texttt{444},\texttt{333},\texttt{3033},\texttt{3142},\texttt{2240}\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Machine-Checked Lean~4 Formalization and Audits}
+
+Every theorem and proposition in Sections~2--5 has been formally verified in pure \textbf{Lean~4.36.0} with zero external library dependencies (no Mathlib), zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and zero custom axioms. All \texttt{105} exported declarations across the four library modules were checked via \texttt{\#print axioms} and depend solely on the standard Lean axioms $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$ (or no axioms at all). To avoid Lean kernel recursion limits on $1000$-element range checks, the finite layer counts $|\Lcal_0| = 5$, $|\Lcal_1| = 125$, and $|\Kcal_2| = 41$ are proven via algebraic Cartesian-product constructions with structural \texttt{Nodup} proofs, while the desert gap and $L_{2,\min} = (10^{37}-1)/9$ lower bound are proved symbolically.
+
+\begin{table}[ht]
+\centering
+\caption{Exact correspondence between paper results and Lean~4.36.0 theorems in \texttt{Sisyphus4044}.}
+\label{tab:lean}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Module & Lean~4 Symbol(s) \\
+\midrule
+Lemma~\ref{lem:contraction} & \texttt{Digits.lean} & \texttt{four\_mul\_lt\_pow10}, \texttt{pow10\_le\_of\_dec\_length} \\
+Theorem~\ref{thm:string} & \texttt{Core.lean} & \texttt{theorem1\_string\_attractor}, \texttt{theorem1\_unique\_limit\_cycle} \\
+Lemma~\ref{lem:split} & \texttt{Core.lean} & \texttt{lemma\_even\_invariant}, \texttt{lemma\_all\_odd\_step} \\
+Theorem~\ref{thm:dual} & \texttt{Core.lean} & \texttt{theorem2\_dual\_attractors}, \texttt{theorem2\_no\_cycle\_ge\_two} \\
+Theorem~\ref{thm:even-closure} & \texttt{Core.lean} & \texttt{theorem3\_even\_digit\_closure} \\
+Theorem~\ref{thm:basin333}(1)--(2) & \texttt{Basin333.lean} & \texttt{theorem4\_basin333\_dynamical}, \texttt{theorem4\_basin333\_recursive} \\
+Theorem~\ref{thm:basin333}(2) & \texttt{Basin333.lean} & \texttt{theorem4\_length\_set\_equiv}, \texttt{theorem4\_layer\_decomposition} \\
+Theorem~\ref{thm:basin333}(3) & \texttt{Basin333.lean} & \texttt{L0List\_spec}, \texttt{L1List\_spec}, \texttt{K2List\_spec}, \texttt{theorem4\_L0\_L1\_K2\_counts} \\
+Theorem~\ref{thm:basin333}(4) & \texttt{Basin333.lean} & \texttt{theorem4\_desert\_gap}, \texttt{theorem4\_min\_layer2}, \texttt{L2min\_identity} \\
+Theorem~\ref{thm:basin333}(5) & \texttt{Basin333.lean} & \texttt{makeOddMult3\_spec}, \texttt{theorem4\_layer\_nonempty}, \texttt{theorem4\_basin333\_infinite\_tower} \\
+Theorem~\ref{thm:basin333}(6) & \texttt{Basin333.lean} & \texttt{theorem4\_exact\_hitting\_time\_len3}, \texttt{\dots\_layer0\_non3}, \texttt{\dots\_ge\_one} \\
+Proposition~\ref{prop:permutations} & \texttt{Permutations.lean} & \texttt{prop5\_len\_first\_unique\_4404}, \texttt{prop5\_diff\_first\_mixed}, \texttt{prop5\_odd\_first\_unique\_5cycle} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Independently of Lean, \texttt{audit/verify\_4044.py} exhaustively checks Theorems~1--4 and Proposition~5 on all integers $1 \le n \le 200{,}000$ (identifying $3{,}255$ elements of the \texttt{333} basin up to $200{,}000$), validates the closed-form $N_3(d)$ against brute force for $1 \le d \le 6$, verifies concrete big-digit witnesses of lengths $111$, $579$, $999$, $1000$, $1111$, $1357$, and $9999$ under $T$, and verifies the $g$-orbits of $L_{2,\min} = (10^{37}-1)/9$ and $(10^{333}-1)$.
+
+\begin{thebibliography}{9}
+\bibitem{Ecker1992}
+M.~W.~Ecker, \emph{Number play, calculators, and card tricks: Mathemagical black holes},
+Recreational and Educational Computing (1992), and in \emph{The Mathemagician and Pied Puzzler}, A~K~Peters (1999).
+
+\bibitem{Ecker1999}
+M.~W.~Ecker, \emph{Mathemagical black holes: Sisyphus strings and the 123 process},
+Recreational Mathematics Magazine / REC Archives.
+
+\bibitem{OEIS_A073053}
+OEIS Foundation Inc., \emph{Entry A073053: Trajectory of n under the DENEAT (Sisyphus) map},
+The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A073053}.
+\end{thebibliography}
+
+\end{document}

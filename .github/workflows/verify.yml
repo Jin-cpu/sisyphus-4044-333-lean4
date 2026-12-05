@@ -1,0 +1,42 @@
+name: Verify Lean 4 & Python Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  python-verify:
+    name: Python Exhaustive & Big-Digit Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run exhaustive 1..200,000 and symbolic verification
+        run: python audit/verify_4044.py
+
+  lean4-verify:
+    name: Lean 4.36.0 Formal Proof & Axiom Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install elan & Lean 4.36.0 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check Lean version
+        working-directory: lean
+        run: |
+          lean --version
+          lake --version
+      - name: Run Lean 4 lexical, build, axiom, and non-vacuity audit
+        run: python audit/audit_lean.py

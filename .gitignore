@@ -1,0 +1,22 @@
+# Lean 4 build artifacts
+lean/.lake/
+.lake/
+*.olean
+*.ilean
+*.trace
+*.hash
+build/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Transient audit output and release archive
+audit/_lean_axiom_audit.lean
+dist/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp
