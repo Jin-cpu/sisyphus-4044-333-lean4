@@ -3,6 +3,14 @@ title: "Even-Digit Closure and an Infinite-Tower Basin of Attraction in a Four-F
 message: "If you reference these Lean 4 proofs, computational verification scripts, or manuscripts, please cite this software archive."
 type: software
 version: "1.0.0"
+doi: "10.5281/zenodo.24881396"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24881396"
+    description: "Zenodo Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.24881397"
+    description: "Zenodo Version DOI (v1.0.0)"
 date-released: "2026-12-06"
 license: MIT
 repository-code: "https://github.com/Jin-cpu/sisyphus-4044-333-lean4"

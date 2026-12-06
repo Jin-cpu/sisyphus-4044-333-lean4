@@ -1,6 +1,8 @@
 # Even-Digit Closure and an Infinite-Tower Basin of Attraction in a Four-Field Sisyphus Digit Transform — Machine-Readable Research Index (llms.txt)
 
 > Repository: https://github.com/Jin-cpu/sisyphus-4044-333-lean4
+> Zenodo Concept DOI (all versions): https://doi.org/10.5281/zenodo.24881396 (10.5281/zenodo.24881396)
+> Zenodo Record (v1.0.0): https://zenodo.org/records/24881397 (10.5281/zenodo.24881397)
 > Author: Jin-cpu (48656357az@gmail.com)
 > Release: v1.0.0 (2026-12-06), License: MIT
 > Domain: Recreational Number Theory, Digit Dynamics, Sisyphus Number / DENEAT (OEIS A073053), Mathemagical Black Holes (4044 and 333), Formal Theorem Proving (Lean 4)

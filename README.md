@@ -1,6 +1,7 @@
 # Even-Digit Closure and an Infinite-Tower Basin of Attraction in a Four-Field Sisyphus Digit Transform (`sisyphus-4044-333-lean4`)
 
 [![Verify Lean 4 & Python Suite](https://github.com/Jin-cpu/sisyphus-4044-333-lean4/actions/workflows/verify.yml/badge.svg)](https://github.com/Jin-cpu/sisyphus-4044-333-lean4/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/github/1485245403.svg)](https://doi.org/10.5281/zenodo.24881396)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0%20(zero%20Mathlib)-blue)
 ![Zero Sorry](https://img.shields.io/badge/sorry-0-brightgreen)
 ![Axioms](https://img.shields.io/badge/axioms-propext%20%7C%20Classical.choice%20%7C%20Quot.sound-brightgreen)
