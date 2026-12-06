@@ -1,0 +1,40 @@
+# Even-Digit Closure and an Infinite-Tower Basin of Attraction in a Four-Field Sisyphus Digit Transform — Machine-Readable Research Index (llms.txt)
+
+> Repository: https://github.com/Jin-cpu/sisyphus-4044-333-lean4
+> Author: Jin-cpu (48656357az@gmail.com)
+> Release: v1.0.0 (2026-12-06), License: MIT
+> Domain: Recreational Number Theory, Digit Dynamics, Sisyphus Number / DENEAT (OEIS A073053), Mathemagical Black Holes (4044 and 333), Formal Theorem Proving (Lean 4)
+
+## Problem & Main Results
+Extension of Michael W. Ecker's classical "123" Sisyphus / DENEAT digit transform `(E, O, l)` to the four-field transform `(E, O, l, |O - E|)` where `E`, `O`, `l` count base-10 even digits, odd digits, and total digits respectively, and `D = |O - E|`:
+- **Theorem 1 (String Version `Ttilde`, keeping leading `'0'`)**: Every non-empty decimal string converges in finitely many steps to the unique fixed point and unique limit cycle `"4044"`.
+- **Theorem 2 (Integer Version `T`, stripping leading `'0'`)**: Every positive integer converges to one of exactly two fixed points—`4044` (natural density 1) or `333` (natural density 0)—with no limit cycle of length >= 2.
+- **Theorem 3 (Even-Digit Closure / Zero False-Positive Theorem)**: Every `n >= 1` containing at least one even digit (`E(n) >= 1`) satisfies `E(T^j(n)) >= 1` and `dec(T^j(n)) = Ttilde^j(dec(n))` for all `j >= 0`, converges to `4044`, and can NEVER reach `333`.
+- **Theorem 4 (Complete Infinite-Tower Basin of Attraction of `333`)**: `n >= 1` converges to `333` iff `n` has all odd digits (`n in A`) and `l(n) in L_dyn = {L >= 1 : forall j >= 0, g^j(L) in A}` where `g(m) = 3 * l(m)` (equivalently disjoint union of layers `L_rec = Union_{r >= 0} L_r`). Includes:
+  - Exact counts: `|L_0| = 5` (`{1,3,5,7,9}`), `|L_1| = 125`, `|K_2| = 41` allowed lengths for `L_2` in `[37, 333]`.
+  - Desert gap: no length `L` with `4 <= l(L) <= 36` lies in `L_dyn`; beyond the 130 lengths `<= 999`, the next entry jumps to `L_{2,min} = (10^37 - 1)/9`.
+  - Infinite non-empty tower: every `L_r != empty` (`N_3(d) >= 5^(d-1) >= 1` for all `d >= 1`).
+  - Exact minimal hitting times: `0` (`n=333`), `1` (`l(n)=3, n!=333`), `2` (`l(n) in {1,5,7,9}`), and `r + 2` (passing through `999` at step `r + 1`) for all `r >= 1`.
+- **Proposition 5 (First-Slot Permutation Phase Transitions)**: Permuting the first slot yields 4 regimes: unique `4404` (`l`-first), `{4044, 333}` (`E`-first), `4404` + 3-cycle `{2134, 224, 3303}` (`D`-first), and zero fixed points with unique 5-cycle `{444, 333, 3033, 3142, 2240}` (`O`-first).
+
+## Formal Verification Facts (Lean 4)
+- Toolchain: `leanprover/lean4:v4.36.0`, zero external dependencies (NO Mathlib).
+- Size: 4 core Lean modules + root module (`lean/Sisyphus4044.lean`, `Digits.lean`, `Core.lean`, `Basin333.lean`, `Permutations.lean`), **105 exported theorems**.
+- Soundness: 0 errors, 0 `sorry`, 0 `admit`, 0 custom `axiom`, 0 `native_decide`, 0 `unsafe`, 0 `partial def`, 0 `set_option` escapes.
+- Axioms (`#print axioms` on 105/105 exported theorems): ONLY `[propext, Classical.choice, Quot.sound]`.
+- Non-vacuity witness suite: `audit/_lean_nonvacuity_test.lean` passes with 0 errors and 0 warnings.
+- Independent Python verification: `audit/verify_4044.py` verifies `1..200,000`, `N_3(d)`, and big-digit witnesses up to 9,999 digits.
+
+## Key Headline Lean 4 Symbols (`namespace Sisyphus4044`)
+- `Sisyphus4044.theorem1_string_attractor`, `theorem1_unique_limit_cycle`, `theorem1_unique_fixed_point` (`Core.lean`)
+- `Sisyphus4044.theorem2_dual_attractors`, `theorem2_no_cycle_ge_two` (`Core.lean`)
+- `Sisyphus4044.theorem3_even_digit_closure`, `lemma_even_invariant`, `lemma_all_odd_step` (`Core.lean`)
+- `Sisyphus4044.theorem4_basin333_dynamical`, `theorem4_length_set_equiv`, `theorem4_basin333_recursive`, `theorem4_layer_decomposition`, `theorem4_layer_nonempty`, `theorem4_basin333_infinite_tower`, `theorem4_L0_L1_K2_counts`, `theorem4_desert_gap`, `L2min_identity`, `theorem4_min_layer2`, `theorem4_exact_hitting_time_len3`, `theorem4_exact_hitting_time_layer0_non3`, `theorem4_exact_hitting_time_ge_one` (`Basin333.lean`)
+- `Sisyphus4044.prop5_len_first_unique_4404`, `prop5_diff_first_mixed`, `prop5_odd_first_unique_5cycle` (`Permutations.lean`)
+
+## Key Files
+- `paper/manuscript.pdf` & `paper/manuscript.tex`: English AMS manuscript.
+- `paper/manuscript_zh.md`: Chinese companion paper.
+- `lean/Sisyphus4044.lean` + `lean/Sisyphus4044/*.lean`: Lean 4.36.0 formalization.
+- `audit/audit_lean.py`, `audit/_lean_nonvacuity_test.lean`, `audit/verify_4044.py`: cross-platform formal & computational audits.
+- `.github/workflows/verify.yml`: CI verifying both Lean 4 and Python suites on Ubuntu Linux.

@@ -5,6 +5,8 @@ type: software
 version: "1.0.0"
 date-released: "2026-12-06"
 license: MIT
+repository-code: "https://github.com/Jin-cpu/sisyphus-4044-333-lean4"
+url: "https://github.com/Jin-cpu/sisyphus-4044-333-lean4"
 authors:
   - alias: "Jin-cpu"
     name-particle: ""

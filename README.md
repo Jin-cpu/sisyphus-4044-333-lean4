@@ -1,5 +1,6 @@
 # Even-Digit Closure and an Infinite-Tower Basin of Attraction in a Four-Field Sisyphus Digit Transform (`sisyphus-4044-333-lean4`)
 
+[![Verify Lean 4 & Python Suite](https://github.com/Jin-cpu/sisyphus-4044-333-lean4/actions/workflows/verify.yml/badge.svg)](https://github.com/Jin-cpu/sisyphus-4044-333-lean4/actions/workflows/verify.yml)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0%20(zero%20Mathlib)-blue)
 ![Zero Sorry](https://img.shields.io/badge/sorry-0-brightgreen)
 ![Axioms](https://img.shields.io/badge/axioms-propext%20%7C%20Classical.choice%20%7C%20Quot.sound-brightgreen)
@@ -45,6 +46,7 @@ Appending the fourth parity-imbalance field $D = |O - E|$ changes the leading-ze
 | [`paper/manuscript.pdf`](paper/manuscript.pdf) | Offline compiled PDF via local KaTeX + Playwright Chromium |
 | [`paper/manuscript_zh.md`](paper/manuscript_zh.md) | Synced Chinese companion paper focusing on Theorems 3 & 4 |
 | [`paper/build_pdf.py`](paper/build_pdf.py) | Deterministic KaTeX + Playwright PDF compiler with DOM error assertions |
+| [`llms.txt`](llms.txt) | Structured machine-readable research & Lean 4 symbol index for AI crawlers/agents |
 
 ---
 
@@ -76,3 +78,14 @@ python paper/build_pdf.py --katex-dir /path/to/katex/dist
    - Link the repository under **Zenodo → GitHub** and publish GitHub release `v1.0.0` (Zenodo reads `.zenodo.json` and `CITATION.cff` automatically), **or**
    - Upload `dist/sisyphus-4044-333-lean4-v1.0.0.zip` and `paper/manuscript.pdf` directly on Zenodo (`New upload`, type `Software`, MIT license).
 3. After Zenodo mints the Concept/Version DOI, update `CITATION.cff` and `README.md` with the minted DOI if desired.
+
+---
+
+## 中文概要
+
+本仓库对原创的四字段“西西弗斯”十进制数字变换 $(E, O, \ell, |O - E|)$（在经典 `123` 黑洞算子 `DENEAT` / OEIS A073053 基础上增加奇偶数字个数差 $|O - E|$）给出了完整的**纯零依赖 Lean 4.36.0 形式化证明**（4 个核心模块共 **105 条导出定理**，零 Mathlib、零 `sorry`、零 `native_decide`，仅依赖 Lean 标准公理）、覆盖 $1\dots 200{,}000$ 及 $9{,}999$ 位大数见证的独立 Python 验证，以及中英文正式手稿（含已编译的 `paper/manuscript.pdf`）：
+
+- **定理 1 & 定理 2（`4044` 与 `333` 双吸引子）**：保留前导零的字符串版 $\widetilde{T}$ 全域收敛到唯一黑洞 `"4044"`；去掉前导零的整数版 $T$ 裂变为两个不动点 **`4044`**（自然密度 $1$）与 **`333`**（自然密度 $0$），且无长度 $\ge 2$ 的极限环。
+- **定理 3（偶数字封闭性 / 零误报定理）**：只要正整数含有至少一个偶数字（$E(n)\ge 1$），迭代每一步都保持 $E(T^j(n))\ge 1$ 并最终落入 `4044`，**绝不会**落入 `333`。
+- **定理 4（`333` 的完整无穷高塔吸引域）**：刻画 $n \to 333$ 的精确充要条件为全奇数字且位数 $\ell(n) \in \mathcal{L}_{\mathrm{dyn}} = \bigsqcup_{r\ge 0}\mathcal{L}_r$；证明各层非空、精确首层计数（$|\mathcal{L}_0|=5, |\mathcal{L}_1|=125, |\mathcal{K}_2|=41$）、$4\le \ell(L)\le 36$ 沙漠缺口与第 2 层最小位数 $L_{2,\min}=(10^{37}-1)/9$，以及每层的精确最小命中步数。
+- **命题 5（首位排列相变分类）**：将 $\ell, E, D, O$ 分别置于首位会产生四种截然不同的吸引子相变（唯一不动点 `4404`、双不动点 `{4044, 333}`、不动点 `4404` + 3-环、以及无不动点 + 唯一 5-环）。
